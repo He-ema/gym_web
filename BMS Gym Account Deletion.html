@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMS Gym 2026 — Account Deletion</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            gym: {
+              bg: '#1a1d21',
+              card: '#22262c',
+              input: '#181b1f',
+              border: '#323842',
+              red: '#d92626',
+              redHover: '#b91c1c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #1a1d21;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(217, 38, 38, 0.12), transparent 35%),
+        radial-gradient(circle at 80% 85%, rgba(217, 38, 38, 0.08), transparent 35%);
+    }
+    .spinner {
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 9999px;
+      width: 1rem;
+      height: 1rem;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white flex flex-col justify-center items-center px-4 py-8 font-sans antialiased">
+
+  <!-- Main Container -->
+  <main class="w-full max-w-md">
+
+    <!-- Brand Header -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gym-card border border-gym-border shadow-lg mb-4">
+        <!-- Minimal Apple + Dumbbell SVG Icon -->
+        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M32 16C34 9 40 6 44 6C44 12 39 17 32 16Z" fill="#ffffff"/>
+          <path d="M31 19C26 15 16 17 13 27C10 38 16 53 24 55C27 56 29 54 32 54C35 54 37 56 40 55C48 53 54 38 51 27C48 17 38 15 33 19C32.4 19.5 31.6 19.5 31 19Z" fill="#d92626"/>
+          <rect x="8" y="31" width="48" height="5" rx="2.5" fill="#ffffff"/>
+          <rect x="13" y="25" width="5" height="17" rx="2.5" fill="#ffffff"/>
+          <rect x="46" y="25" width="5" height="17" rx="2.5" fill="#ffffff"/>
+          <rect x="19" y="27" width="4" height="13" rx="2" fill="#1a1d21"/>
+          <rect x="41" y="27" width="4" height="13" rx="2" fill="#1a1d21"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight">
+        BMS <span class="text-gym-red">GYM</span> 2026
+      </h1>
+      <p class="text-sm text-gray-400 mt-1">Account &amp; Data Deletion Portal</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-gym-card border border-gym-border rounded-2xl shadow-2xl p-6 sm:p-8">
+
+      <!-- VIEW 1: LOGIN PAGE -->
+      <section id="loginView">
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-white">Sign in to continue</h2>
+          <p class="text-sm text-gray-400 mt-1">
+            Verify your identity using your BMS Gym member credentials before deleting your account.
+          </p>
+        </div>
+
+        <!-- Error / Status Message Box -->
+        <div id="loginAlert" class="hidden mb-4 rounded-xl border px-4 py-3 text-sm" role="alert"></div>
+
+        <form id="loginForm" class="space-y-4" novalidate>
+          <div>
+            <label for="loginPhone" class="block text-sm font-medium text-gray-300 mb-1.5">
+              Phone Number
+            </label>
+            <input
+              id="loginPhone"
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              required
+              placeholder="e.g. 01012345678"
+              class="w-full rounded-xl bg-gym-input border border-gym-border px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gym-red focus:border-transparent transition"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-sm font-medium text-gray-300 mb-1.5">
+              Password
+            </label>
+            <input
+              id="loginPassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter your password"
+              class="w-full rounded-xl bg-gym-input border border-gym-border px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gym-red focus:border-transparent transition"
+            />
+          </div>
+
+          <button
+            id="loginBtn"
+            type="submit"
+            class="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gym-red hover:bg-gym-redHover active:scale-[0.99] text-white font-semibold py-3 px-4 text-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-red-900/20"
+          >
+            <span id="loginBtnText">Sign In</span>
+            <span id="loginSpinner" class="spinner hidden"></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- VIEW 2: DELETE ACCOUNT PAGE -->
+      <section id="deleteView" class="hidden">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-white">Delete Account</h2>
+            <p id="loggedInUserText" class="text-xs text-gray-400 mt-0.5"></p>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-red-500/10 border border-red-500/30 px-2.5 py-1 text-xs font-medium text-red-400">
+            Irreversible
+          </span>
+        </div>
+
+        <!-- Warning Box -->
+        <div class="mb-5 rounded-xl bg-red-950/40 border border-red-500/30 p-4 text-sm text-red-200">
+          <p class="font-semibold text-red-300 mb-1">Warning: This action is permanent</p>
+          <p class="text-xs leading-relaxed text-red-200/90">
+            Deleting your BMS Gym 2026 account will permanently remove your:
+          </p>
+          <ul class="mt-2 space-y-1 text-xs text-red-200/90 list-disc list-inside">
+            <li>Profile details &amp; login credentials</li>
+            <li>Training appointment &amp; booking history</li>
+            <li>Workout progress tracking records</li>
+            <li>Health &amp; fitness intake data (weight, body fat, injuries, chronic diseases, smoking status)</li>
+          </ul>
+        </div>
+
+        <!-- Error / Status Message Box -->
+        <div id="deleteAlert" class="hidden mb-4 rounded-xl border px-4 py-3 text-sm" role="alert"></div>
+
+        <form id="deleteForm" class="space-y-4" novalidate>
+          <div>
+            <label for="deletePassword" class="block text-sm font-medium text-gray-300 mb-1.5">
+              Confirm with your Password
+            </label>
+            <input
+              id="deletePassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Re-enter your password to confirm"
+              class="w-full rounded-xl bg-gym-input border border-gym-border px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gym-red focus:border-transparent transition"
+            />
+          </div>
+
+          <button
+            id="deleteBtn"
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gym-red hover:bg-gym-redHover active:scale-[0.99] text-white font-semibold py-3 px-4 text-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-red-900/25"
+          >
+            <span id="deleteBtnText">Delete Account</span>
+            <span id="deleteSpinner" class="spinner hidden"></span>
+          </button>
+
+          <button
+            id="logoutBtn"
+            type="button"
+            class="w-full rounded-xl bg-transparent hover:bg-white/5 border border-gym-border text-gray-300 font-medium py-2.5 px-4 text-sm transition cursor-pointer"
+          >
+            Logout / Back to Login
+          </button>
+        </form>
+      </section>
+
+      <!-- VIEW 3: SUCCESS VIEW -->
+      <section id="successView" class="hidden text-center py-4">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 mb-4">
+          <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-white">Account Deleted</h2>
+        <p id="successMessage" class="text-sm text-gray-400 mt-2 leading-relaxed">
+          Your BMS Gym 2026 account and associated personal and health data have been permanently deleted.
+        </p>
+        <button
+          id="backToLoginAfterSuccessBtn"
+          type="button"
+          class="w-full mt-6 rounded-xl bg-gym-input hover:bg-white/5 border border-gym-border text-white font-medium py-3 px-4 text-sm transition cursor-pointer"
+        >
+          Return to Login
+        </button>
+      </section>
+
+    </div>
+
+    <!-- Footer & CORS Note -->
+    <footer class="mt-6 text-center space-y-1.5 text-xs text-gray-500">
+      <p>&copy; 2026 BMS Gym. All rights reserved.</p>
+      <p class="leading-relaxed px-2">
+        Note: If running locally or from another domain, your browser may block API requests unless CORS is enabled on the server (<code class="text-gray-400">rivals.bms-tec.com</code>).
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // Endpoints
+    const LOGIN_URL = 'https://rivals.bms-tec.com/api/login';
+    const DELETE_ACCOUNT_URL = 'https://rivals.bms-tec.com/api/delete/account';
+    const TOKEN_STORAGE_KEY = 'bms_gym_auth_token';
+    const PHONE_STORAGE_KEY = 'bms_gym_member_phone';
+
+    // DOM Elements
+    const loginView = document.getElementById('loginView');
+    const deleteView = document.getElementById('deleteView');
+    const successView = document.getElementById('successView');
+
+    const loginForm = document.getElementById('loginForm');
+    const loginPhone = document.getElementById('loginPhone');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginBtnText = document.getElementById('loginBtnText');
+    const loginSpinner = document.getElementById('loginSpinner');
+    const loginAlert = document.getElementById('loginAlert');
+
+    const deleteForm = document.getElementById('deleteForm');
+    const deletePassword = document.getElementById('deletePassword');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const deleteBtnText = document.getElementById('deleteBtnText');
+    const deleteSpinner = document.getElementById('deleteSpinner');
+    const deleteAlert = document.getElementById('deleteAlert');
+    const loggedInUserText = document.getElementById('loggedInUserText');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const successMessage = document.getElementById('successMessage');
+    const backToLoginAfterSuccessBtn = document.getElementById('backToLoginAfterSuccessBtn');
+
+    // In-memory token fallback alongside sessionStorage
+    let authToken = null;
+
+    // Helpers for UI state
+    function showView(view) {
+      loginView.classList.add('hidden');
+      deleteView.classList.add('hidden');
+      successView.classList.add('hidden');
+      view.classList.remove('hidden');
+    }
+
+    function showAlert(el, message, type = 'error') {
+      el.textContent = message;
+      el.classList.remove('hidden', 'bg-red-950/60', 'border-red-500/40', 'text-red-200', 'bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
+      if (type === 'success') {
+        el.classList.add('bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
+      } else {
+        el.classList.add('bg-red-950/60', 'border-red-500/40', 'text-red-200');
+      }
+    }
+
+    function hideAlert(el) {
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+
+    function setLoading(button, textEl, spinnerEl, isLoading, loadingText, defaultText) {
+      button.disabled = isLoading;
+      textEl.textContent = isLoading ? loadingText : defaultText;
+      spinnerEl.classList.toggle('hidden', !isLoading);
+    }
+
+    function extractToken(data) {
+      if (!data || typeof data !== 'object') return null;
+      return (
+        data.token ||
+        data.access_token ||
+        (data.data && (data.data.token || data.data.access_token)) ||
+        null
+      );
+    }
+
+    function extractErrorMessage(data, fallback) {
+      if (!data || typeof data !== 'object') return fallback;
+      if (typeof data.message === 'string' && data.message.trim()) return data.message;
+      if (typeof data.error === 'string' && data.error.trim()) return data.error;
+      if (data.errors && typeof data.errors === 'object') {
+        const firstKey = Object.keys(data.errors)[0];
+        if (firstKey && Array.isArray(data.errors[firstKey]) && data.errors[firstKey][0]) {
+          return data.errors[firstKey][0];
+        }
+      }
+      return fallback;
+    }
+
+    function clearSession() {
+      authToken = null;
+      try {
+        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        sessionStorage.removeItem(PHONE_STORAGE_KEY);
+      } catch (_) {}
+      loginForm.reset();
+      deleteForm.reset();
+      hideAlert(loginAlert);
+      hideAlert(deleteAlert);
+    }
+
+    function saveSession(token, phone) {
+      authToken = token;
+      try {
+        if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+        if (phone) sessionStorage.setItem(PHONE_STORAGE_KEY, phone);
+      } catch (_) {}
+    }
+
+    function getStoredToken() {
+      if (authToken) return authToken;
+      try {
+        return sessionStorage.getItem(TOKEN_STORAGE_KEY);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // Handle Login Submit
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideAlert(loginAlert);
+
+      const phone = loginPhone.value.trim();
+      const password = loginPassword.value;
+
+      if (!phone || !password) {
+        showAlert(loginAlert, 'Please enter both your phone number and password.');
+        return;
+      }
+
+      setLoading(loginBtn, loginBtnText, loginSpinner, true, 'Signing In...', 'Sign In');
+
+      try {
+        const response = await fetch(LOGIN_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ phone, password }),
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_) {
+          // Response may not be JSON
+        }
+
+        if (!response.ok) {
+          const msg = extractErrorMessage(data, `Login failed (HTTP ${response.status}). Please check your credentials.`);
+          showAlert(loginAlert, msg);
+          return;
+        }
+
+        const token = extractToken(data);
+        saveSession(token, phone);
+
+        loggedInUserText.textContent = `Signed in as ${phone}`;
+        deleteForm.reset();
+        hideAlert(deleteAlert);
+        showView(deleteView);
+      } catch (err) {
+        showAlert(
+          loginAlert,
+          'Unable to connect to the server. Please check your internet connection or verify that CORS is enabled on the API.'
+        );
+      } finally {
+        setLoading(loginBtn, loginBtnText, loginSpinner, false, 'Signing In...', 'Sign In');
+      }
+    });
+
+    // Handle Delete Account Submit
+    deleteForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideAlert(deleteAlert);
+
+      const password = deletePassword.value;
+      if (!password) {
+        showAlert(deleteAlert, 'Please enter your password to confirm account deletion.');
+        return;
+      }
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+
+      const token = getStoredToken();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      setLoading(deleteBtn, deleteBtnText, deleteSpinner, true, 'Deleting Account...', 'Delete Account');
+
+      try {
+        const response = await fetch(DELETE_ACCOUNT_URL, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ password }),
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_) {
+          // Response may not be JSON
+        }
+
+        if (!response.ok) {
+          const msg = extractErrorMessage(
+            data,
+            `Failed to delete account (HTTP ${response.status}). Please verify your password and try again.`
+          );
+          showAlert(deleteAlert, msg);
+          return;
+        }
+
+        if (data && typeof data.message === 'string' && data.message.trim()) {
+          successMessage.textContent = data.message;
+        } else {
+          successMessage.textContent =
+            'Your BMS Gym 2026 account and associated personal and health data have been permanently deleted.';
+        }
+
+        clearSession();
+        showView(successView);
+      } catch (err) {
+        showAlert(
+          deleteAlert,
+          'Unable to connect to the server. Please check your internet connection or verify that CORS is enabled on the API.'
+        );
+      } finally {
+        setLoading(deleteBtn, deleteBtnText, deleteSpinner, false, 'Deleting Account...', 'Delete Account');
+      }
+    });
+
+    // Logout / Return to Login handlers
+    logoutBtn.addEventListener('click', () => {
+      clearSession();
+      showView(loginView);
+    });
+
+    backToLoginAfterSuccessBtn.addEventListener('click', () => {
+      clearSession();
+      showView(loginView);
+    });
+
+    // Restore session if user refreshes after logging in
+    (function init() {
+      try {
+        const savedToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+        const savedPhone = sessionStorage.getItem(PHONE_STORAGE_KEY);
+        if (savedToken && savedPhone) {
+          authToken = savedToken;
+          loggedInUserText.textContent = `Signed in as ${savedPhone}`;
+          showView(deleteView);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
