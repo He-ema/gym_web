@@ -239,6 +239,7 @@
     const DELETE_ACCOUNT_URL = 'https://rivals.bms-tec.com/api/delete/account';
     const TOKEN_STORAGE_KEY = 'bms_gym_auth_token';
     const PHONE_STORAGE_KEY = 'bms_gym_member_phone';
+    const USER_NAME_STORAGE_KEY = 'bms_gym_member_name';
 
     // DOM Elements
     const loginView = document.getElementById('loginView');
@@ -300,11 +301,20 @@
     function extractToken(data) {
       if (!data || typeof data !== 'object') return null;
       return (
+        (data.message && typeof data.message === 'object' && (data.message.token || data.message.access_token)) ||
         data.token ||
         data.access_token ||
-        (data.data && (data.data.token || data.data.access_token)) ||
+        (data.data && typeof data.data === 'object' && (data.data.token || data.data.access_token)) ||
         null
       );
+    }
+
+    function extractMemberName(data) {
+      if (!data || typeof data !== 'object') return null;
+      if (data.message && typeof data.message === 'object' && typeof data.message.name === 'string') {
+        return data.message.name.trim() || null;
+      }
+      return null;
     }
 
     function extractErrorMessage(data, fallback) {
@@ -320,11 +330,19 @@
       return fallback;
     }
 
+    function formatUserLabel(name, phone) {
+      if (name && phone) return `Signed in as ${name} (${phone})`;
+      if (name) return `Signed in as ${name}`;
+      if (phone) return `Signed in as ${phone}`;
+      return 'Signed in';
+    }
+
     function clearSession() {
       authToken = null;
       try {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY);
         sessionStorage.removeItem(PHONE_STORAGE_KEY);
+        sessionStorage.removeItem(USER_NAME_STORAGE_KEY);
       } catch (_) {}
       loginForm.reset();
       deleteForm.reset();
@@ -332,11 +350,16 @@
       hideAlert(deleteAlert);
     }
 
-    function saveSession(token, phone) {
+    function saveSession(token, phone, memberName) {
       authToken = token;
       try {
         if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
         if (phone) sessionStorage.setItem(PHONE_STORAGE_KEY, phone);
+        if (memberName) {
+          sessionStorage.setItem(USER_NAME_STORAGE_KEY, memberName);
+        } else {
+          sessionStorage.removeItem(USER_NAME_STORAGE_KEY);
+        }
       } catch (_) {}
     }
 
@@ -381,16 +404,22 @@
           // Response may not be JSON
         }
 
-        if (!response.ok) {
+        if (!response.ok || (data && data.success === false)) {
           const msg = extractErrorMessage(data, `Login failed (HTTP ${response.status}). Please check your credentials.`);
           showAlert(loginAlert, msg);
           return;
         }
 
         const token = extractToken(data);
-        saveSession(token, phone);
+        if (!token) {
+          showAlert(loginAlert, 'Login succeeded, but no authentication token was returned by the server.');
+          return;
+        }
 
-        loggedInUserText.textContent = `Signed in as ${phone}`;
+        const memberName = extractMemberName(data);
+        saveSession(token, phone, memberName);
+
+        loggedInUserText.textContent = formatUserLabel(memberName, phone);
         deleteForm.reset();
         hideAlert(deleteAlert);
         showView(deleteView);
@@ -415,15 +444,18 @@
         return;
       }
 
+      const token = getStoredToken();
+      if (!token) {
+        showAlert(deleteAlert, 'Your session expired. Please sign in again.');
+        showView(loginView);
+        return;
+      }
+
       const headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
       };
-
-      const token = getStoredToken();
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
 
       setLoading(deleteBtn, deleteBtnText, deleteSpinner, true, 'Deleting Account...', 'Delete Account');
 
@@ -441,7 +473,7 @@
           // Response may not be JSON
         }
 
-        if (!response.ok) {
+        if (!response.ok || (data && data.success === false)) {
           const msg = extractErrorMessage(
             data,
             `Failed to delete account (HTTP ${response.status}). Please verify your password and try again.`
@@ -452,6 +484,8 @@
 
         if (data && typeof data.message === 'string' && data.message.trim()) {
           successMessage.textContent = data.message;
+        } else if (data && typeof data.data === 'string' && data.data.trim()) {
+          successMessage.textContent = data.data;
         } else {
           successMessage.textContent =
             'Your BMS Gym 2026 account and associated personal and health data have been permanently deleted.';
@@ -485,9 +519,10 @@
       try {
         const savedToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
         const savedPhone = sessionStorage.getItem(PHONE_STORAGE_KEY);
-        if (savedToken && savedPhone) {
+        const savedName = sessionStorage.getItem(USER_NAME_STORAGE_KEY);
+        if (savedToken) {
           authToken = savedToken;
-          loggedInUserText.textContent = `Signed in as ${savedPhone}`;
+          loggedInUserText.textContent = formatUserLabel(savedName, savedPhone);
           showView(deleteView);
         }
       } catch (_) {}
